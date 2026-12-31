@@ -1,4 +1,4 @@
-// RECEPTKÖNYV webapp 3.0 – pizza és kamado smoker receptek
+// RECEPTKÖNYV webapp 3.1 – pizza és kamado smoker receptek
 // Két futási mód ugyanazzal a kóddal:
 //   1) Claude-oldal: adatok a db-ben, képek az assets-ben, írni csak a tulajdonos/szerkesztő tud
 //   2) nyilvános webcím: adatok a Drive-on (Api.gs), írni csak a szerkesztőkulccsal lehet
@@ -126,11 +126,11 @@ function racs(){const e=$('#racs');if(!e)return;const T=t=>rend(S.l.filter(r=>r.
     const cs=`<div class="gor kat" role="group" aria-label="Kategória">${csempe('szur','',TIP[S.ful][1],'Mind',!S.kat)}${ks.map(k=>csempe('szur',k[0],k[4],k[1],S.kat===k[0])).join('')}</div>`;
     if(S.kat)return e.innerHTML=cs+listaK(l.filter(r=>benne(r,S.kat)));
     const sorok=ks.map(k=>{const x=l.filter(r=>benne(r,k[0])&&!volt.has(r.id));x.forEach(r=>volt.add(r.id));return sor(`<i aria-hidden="true">${k[4]}</i> ${k[1]}`,x,'kat',k[0])}).join('');
-    return e.innerHTML=cs+nap(l)+sorok+sor('Egyéb',l.filter(r=>!volt.has(r.id)))}
+    return e.innerHTML=cs+sorok+sor('Egyéb',l.filter(r=>!volt.has(r.id)))+nap(l)}
   const P=T('pizza'),K=T('smoker');
-  e.innerHTML=`<section class="sav"><div class="w"><h2>Kategóriák</h2></div><div class="gor kat">${van().map(k=>csempe('kat',k[0],k[4],k[1])).join('')}</div></section>${nap(S.l)}
+  e.innerHTML=`<section class="sav"><div class="w"><h2>Kategóriák</h2></div><div class="gor kat">${van().map(k=>csempe('kat',k[0],k[4],k[1])).join('')}</div></section>
 <section class="sav"><div class="w"><h2>Mit készítesz ma?</h2><div class="tipk">${[['pizza',P],['smoker',K]].filter(x=>x[1].length).map(([t,l])=>`<button data-a="ful" data-v="${t}">${kep(l.find(r=>r.kep)||l[0],700)}<b>${TIP[t][0]}</b><span class="d">${l.length} recept</span></button>`).join('')}</div></div></section>
-${sor('<i aria-hidden="true">🍕</i> Pizza',P,'ful','pizza')}${sor('<i aria-hidden="true">🔥</i> Kamado smoker',K,'ful','smoker')}`}
+${sor('<i aria-hidden="true">🍕</i> Pizza',P,'ful','pizza')}${sor('<i aria-hidden="true">🔥</i> Kamado smoker',K,'ful','smoker')}${nap(S.l)}`}
 const hozzaad=()=>`${fejlec('Új recept')}<div class="w hoza">${[['uj','pizza','pizza','Új pizzarecept'],['uj','smoker','smoker','Új smoker recept'],['beill','pizza','szerk','Pizza jegyzet beillesztése'],['beill','smoker','szerk','Smoker jegyzet beillesztése']].map(x=>`<button data-a="${x[0]}" data-v="${x[1]}">${ik(x[2])}<span>${x[3]}</span></button>`).join('')}</div>`;
 function recept(r){const p=r.tipus==='pizza';if(!S.n){S.n=r.adag||1;S.w=Math.round(alapW(r))||250}
   const t=[['Sütési hőfok',r.ho],['Sütési idő',r.ido],['Kelesztés',r.kel],['Maghőmérséklet',r.mag],['Füstölőfa',r.fa]].filter(x=>x[1]);

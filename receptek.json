@@ -728,5 +728,110 @@
 "jegyzet": "A 74 °C az amerikai agrárminisztérium (USDA) által szárnyashoz ajánlott legkisebb maghő.",
 "forras": "https://www.smoking-meat.com/chicken-internal-temperature-chart",
 "kep": null
+},
+{
+"id": "teriyaki-tonhal",
+"tipus": "konyha",
+"nev": "Szezámos-gyömbéres teriyaki tonhal",
+"leiras": "Teljesen átsütött tonhalsteak ázsiai mázzal, jázminrizzsel és pak choival.",
+"adag": 2,
+"adagE": "adag",
+"ho": "Közepesen magas láng, majd kis láng",
+"ido": "kb. 10 perc sütés + 10 perc pácolás",
+"kel": "",
+"mag": "legalább 63 °C",
+"fa": "",
+"hozz": [
+{
+"cs": "fo",
+"nev": "Tonhalsteak (kb. 2,5 cm vastag)",
+"m": 360,
+"e": "g"
+},
+{
+"cs": "szosz",
+"nev": "Szójaszósz",
+"m": 3,
+"e": "ek"
+},
+{
+"cs": "szosz",
+"nev": "Mirin (helyette: rizsecet + cukor)",
+"m": 2,
+"e": "ek"
+},
+{
+"cs": "szosz",
+"nev": "Méz",
+"m": 1,
+"e": "ek"
+},
+{
+"cs": "szosz",
+"nev": "Friss gyömbér, reszelve",
+"m": 1,
+"e": "ek"
+},
+{
+"cs": "szosz",
+"nev": "Fokhagyma, apróra vágva",
+"m": 2,
+"e": "gerezd"
+},
+{
+"cs": "szosz",
+"nev": "Szezámolaj",
+"m": 1,
+"e": "tk"
+},
+{
+"cs": "koret",
+"nev": "Jázminrizs",
+"m": 150,
+"e": "g"
+},
+{
+"cs": "koret",
+"nev": "Pak choi",
+"m": 2,
+"e": "db"
+},
+{
+"cs": "egyeb",
+"nev": "Szezámmag",
+"m": 2,
+"e": "ek"
+},
+{
+"cs": "egyeb",
+"nev": "Semleges olaj a sütéshez",
+"m": 1,
+"e": "ek"
+},
+{
+"cs": "egyeb",
+"nev": "Újhagyma",
+"m": 2,
+"e": "db"
+},
+{
+"cs": "egyeb",
+"nev": "Lime leve",
+"m": 0.5,
+"e": "db"
+}
+],
+"lepesek": [
+"Öblítsd át a jázminrizst, főzd a csomagoláson írt módon (kb. 1:1,5 arányú vízzel), majd hagyd fedő alatt pihenni.",
+"Keverd össze a szójaszószt, a mirint, a mézet, a gyömbért, a fokhagymát és a szezámolajat.",
+"A tonhalat itasd szárazra, forgasd meg a pác felében, és hagyd 10 percig állni. A maradék pácot tedd félre.",
+"Forrósítsd az olajat serpenyőben közepesen magas lángon. A tonhalat szórd meg szezámmaggal, és süsd oldalanként 2 percig, hogy szép kérge legyen.",
+"Öntsd a serpenyőbe a félretett pácot, vedd kisebbre a lángot, fedd le, és süsd tovább 3–4 percig, közben egyszer fordítsd meg. A hal közepén legyen átlátszatlan, a belső hőmérséklete legalább 63 °C.",
+"A pak choit negyedeld, és 2–3 perc alatt süsd puhára kevés olajon, forró serpenyőben. Csepegtess rá szójaszószt.",
+"Rizsre tedd a tonhalat és a pak choit, locsold meg a serpenyőben maradt sűrű mázzal, szórd meg szeletelt újhagymával, és facsarj rá lime levet."
+],
+"jegyzet": "A tonhal átsütve hamar kiszárad: a 2,5 cm-es vastagság és a mázban, fedő alatt történő befejezés ezt ellensúlyozza.\nFagyasztott halat előbb hűtőben told fel, és jól itasd szárazra, különben nem pirul.",
+"forras": "Claude-javaslat, 2027. 01. 01.",
+"kep": null
 }
 ]

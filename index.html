@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8">
 <title>Receptkönyv</title>
-<meta name="claude:search" content="Magyar nyelvű receptkönyv pizzához és kamado smokerhez. Receptek képekkel, gombócszám szerint átszámoló tésztakalkulátorral, húsmennyiség szerinti átszámítással, kategóriákkal, kedvencekkel, kereséssel és jegyzetből beillesztéssel. Sötét felület mentazöld kiemeléssel, telefonra tervezve. Recipe book, pizza dough calculator, BBQ recipes.">
+<meta name="claude:search" content="Magyar nyelvű receptkönyv pizzához és kamado smokerhez. Receptek képekkel, gombócszám szerint átszámoló tésztakalkulátorral, húsmennyiség szerinti átszámítással, kategóriákkal, kedvencekkel, sütésnaplóval, kereséssel és jegyzetből beillesztéssel. Sötét felület mentazöld kiemeléssel, telefonra tervezve. Recipe book, pizza dough calculator, BBQ recipes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#121413">
 <meta name="robots" content="noindex">
@@ -80,6 +80,17 @@ h3{font-size:18px;font-weight:700}.kar h3{margin:12px 8px 0}.d{display:flex;flex
 .lepes li::before{content:counter(l);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sel);border:2px solid var(--menta);font:700 16px/1 Figtree,sans-serif}
 .jegy{white-space:pre-line;margin:0;color:var(--hal);font-size:17px}
 .kis{font-size:14px;color:var(--hal)}.kis a{color:inherit;overflow-wrap:anywhere}
+/* sütésnapló */
+.hal{color:var(--hal)}.hi{color:#FFC94D!important;font-weight:700}
+.eml{border:2px solid #FFB800;border-bottom-width:5px;border-radius:22px;background:#33290f;padding:16px 18px}.lap .eml h2{font-size:20px;margin:0 0 6px}.eml p{margin:0 0 10px}.eml .sor{justify-content:space-between}.eml small{font-size:14px;color:var(--hal)}
+.b.uj{width:100%;max-width:420px;margin-bottom:12px}
+.nap{display:grid;gap:10px}.nap article,.rendl article,.rendk{background:var(--kar);border:2px solid var(--sz);border-bottom-width:5px;border-radius:22px;padding:14px 16px}
+.nap header{display:flex;justify-content:space-between;gap:10px}.nap p{margin:6px 0 0;overflow-wrap:anywhere}.nap em{font-style:normal;color:var(--menta);font-weight:700}.nap .kep{margin-top:10px;aspect-ratio:16/9;max-width:520px}.nap .jegy{font-size:15px}
+.ert{color:#FFB800;letter-spacing:1px;white-space:nowrap}.ert i{font-style:normal;color:#565b59}
+.b.kicsi{min-height:44px;padding:4px 14px;margin-top:10px;font-size:15px}
+.cst{display:flex;gap:4px;margin:16px 0 0 -6px}.cst button{width:54px;height:54px;border:0;background:none;font-size:38px;line-height:1;color:#5f6563;padding:0}.cst [aria-pressed=true]{color:#FFB800}
+.rendk{display:block;width:100%;max-width:620px;text-align:left;margin-top:16px;border-color:var(--menta)}.rendk b,.rendk span{display:block}.rendk span{color:var(--hal);font-size:15px}
+.rendl{max-width:620px;margin-inline:auto}.rendl article{margin-top:10px}.rendl h2{font-size:20px}.rendl article p{margin:4px 0 0;color:var(--hal)}
 /* űrlap */
 form{margin:16px auto 0;max-width:760px}form h1{font-size:34px;margin:16px 0}form .kep{max-width:320px}
 form label{display:block;font-weight:600;margin-top:16px}
@@ -97,5 +108,5 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}.fajl{display:
 </style></head><body>
 <main id="app"><header class="w fej"><h1>Receptek</h1><p>Betöltés…</p></header></main>
 <div class="uz" id="uz" role="status" hidden></div>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body></html>

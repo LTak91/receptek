@@ -1,4 +1,4 @@
-// RECEPTKÖNYV webapp 3.1 – pizza és kamado smoker receptek
+// RECEPTKÖNYV webapp 4.0 – pizza és kamado smoker receptek
 // Két futási mód ugyanazzal a kóddal:
 //   1) Claude-oldal: adatok a db-ben, képek az assets-ben, írni csak a tulajdonos/szerkesztő tud
 //   2) nyilvános webcím: adatok a Drive-on (Api.gs), írni csak a szerkesztőkulccsal lehet
@@ -89,7 +89,7 @@ const KDV='receptkonyv.kedvencek';try{S.kedv=JSON.parse(localStorage.getItem(KDV
 const kedvenc=r=>S.kedv.includes(r.id);
 const akt=()=>S.l.find(r=>r.id===S.id);
 const rovid=x=>String(x||'').split(/, |\(|\+/)[0].trim();
-const adat=r=>`<span class="d">${[r.minta?'Minta':'',rovid(r.ido),r.tipus==='pizza'&&benne(r,'tesztak')?r.adag+' gombóc':rovid(r.ho)||(r.mag?'mag '+rovid(r.mag):'')].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</span>`;
+const adat=r=>`<span class="d">${[r.minta?'Minta':'',hianyok(r).length?'Hiányos':'',rovid(r.ido),r.tipus==='pizza'&&benne(r,'tesztak')?r.adag+' gombóc':rovid(r.ho)||(r.mag?'mag '+rovid(r.mag):'')].filter(Boolean).map(x=>`<span${x==='Hiányos'?' class="hi"':''}>${esc(x)}</span>`).join('')}</span>`;
 const csillag=r=>`<button class="kor csil" data-a="kedvel" data-v="${esc(r.id)}" aria-pressed="${kedvenc(r)}" aria-label="${esc(r.nev)}: kedvenc">${ik('kedv')}</button>`;
 /** Álló kártya a lapozható sorokba, illetve széles a nap receptjéhez. */
 const kartya=(r,o='')=>`<article class="kar ${o}"><button class="nyit" data-a="nyit" data-v="${esc(r.id)}">${kep(r,o?1100:700)}<h3>${esc(r.nev)}</h3>${adat(r)}</button>${csillag(r)}</article>`;
@@ -98,7 +98,7 @@ const fekvo=r=>`<button class="fek" data-a="nyit" data-v="${esc(r.id)}">${kep(r,
 const listaK=l=>`<div class="w lis">${l.map(fekvo).join('')}</div>`;
 const csempe=(a,v,ikon,c,be)=>`<button data-a="${a}" data-v="${v}" ${be===undefined?'':`aria-pressed="${be}"`}><i aria-hidden="true">${ikon}</i>${c}</button>`;
 function rajzol(){document.body.dataset.nez=S.nez;
-  app.innerHTML=(S.nez==='urlap'?urlap():S.nez==='beill'?beill():S.nez==='kulcs'?kulcs():S.nez==='hozzaad'?hozzaad():S.nez==='recept'&&akt()?recept(akt()):lista())+(['urlap','beill','kulcs'].includes(S.nez)?'':menu());
+  app.innerHTML=(S.nez==='urlap'?urlap():S.nez==='beill'?beill():S.nez==='kulcs'?kulcs():S.nez==='hozzaad'?hozzaad():S.nez==='rend'?rendLap():S.nez==='naplo'&&akt()?naploUrlap():S.nez==='recept'&&akt()?recept(akt()):lista())+(['urlap','beill','kulcs','naplo'].includes(S.nez)?'':menu());
   S.nez==='lista'&&racs()}
 const menu=()=>{const g=(a,v,i,c,be)=>`<button data-a="${a}" data-v="${v}" ${be?'aria-current="page"':''}>${ik(i)}<span>${c}</span></button>`,l=S.nez==='lista',t=S.ful==='gy'?KAT.find(k=>k[0]===S.kat)?.[2]:S.ful;
   return`<nav class="menu" aria-label="Fő menü">${g('ful','fel','fel','Receptek',l&&t!=='pizza'&&t!=='smoker')}${g('ful','pizza','pizza','Pizza',l&&t==='pizza')}${g('ful','smoker','smoker','Smoker',l&&t==='smoker')}${S.ir?g('hozzaad','','plusz','Új recept',S.nez==='hozzaad'):''}</nav>`};
@@ -107,7 +107,7 @@ function lista(){const h=S.hiba?`<p class="w hiba">${esc(S.hiba)}</p>`:'';
   if(S.ful==='gy')return'<div id="racs"></div>';
   if(S.ful==='keres')return`${fejlec('Keresés')}<div class="w"><label class="ker">${ik('keres')}<input id="q" type="search" placeholder="Recept vagy hozzávaló" aria-label="Keresés" value="${esc(S.q)}"></label></div>${h}<div id="racs"></div>`;
   if(TIP[S.ful])return`${fejlec(TIP[S.ful][0])}${h}<div id="racs"></div>`;
-  return`<header class="w fej"><div class="eszk"><span class="pir"><button data-a="keresd" data-v="1" aria-label="Keresés">${ik('keres')}</button><button data-a="keresd" aria-label="Szűrés">${ik('szuro')}</button></span></div><h1>Receptek</h1><div class="valt"><button data-a="ful" data-v="fel" aria-pressed="${S.ful==='fel'}">Felfedezés</button><button data-a="ful" data-v="kedv" aria-pressed="${S.ful==='kedv'}">Kedvenceim</button></div></header>${h}<div id="racs"></div>
+  return`<header class="w fej"><div class="eszk"><span class="pir"><button data-a="keresd" data-v="1" aria-label="Keresés">${ik('keres')}</button><button data-a="keresd" aria-label="Szűrés">${ik('szuro')}</button></span></div><h1>Receptek</h1><div class="valt"><button data-a="ful" data-v="fel" aria-pressed="${S.ful==='fel'}">Felfedezés</button><button data-a="ful" data-v="kedv" aria-pressed="${S.ful==='kedv'}">Kedvenceim</button></div></header>${h}${S.ir&&S.kesz&&S.ful==='fel'&&rendKell()?'<div class="w"><button class="rendk" data-a="rend"><b>Receptek rendbetétele</b><span>Változatok összevonása, minták törlése</span></button></div>':''}<div id="racs"></div>
 ${S.mod==='drive'&&S.ful==='fel'?`<p class="w lab">${S.ir?'<button class="b" data-a="ki">Kilépés a szerkesztésből</button>':'<button class="b" data-a="kulcs">Szerkesztő belépése</button>'}</p>`:''}`}
 const sor=(cim,l,a,v)=>l.length?`<section class="sav"><div class="w savf"><h2>${cim}</h2>${a?`<button data-a="${a}" data-v="${v}" aria-label="Több: ${cim.replace(/<i.*?<\/i> ?/,'')}">Több</button>`:''}</div><div class="gor">${l.map(r=>kartya(r)).join('')}</div></section>`:'';
 const ures=(c,t)=>`<div class="w ures"><h2>${c}</h2>${t?`<p>${t}</p>`:''}</div>`;
@@ -131,15 +131,45 @@ function racs(){const e=$('#racs');if(!e)return;const T=t=>rend(S.l.filter(r=>r.
   e.innerHTML=`<section class="sav"><div class="w"><h2>Kategóriák</h2></div><div class="gor kat">${van().map(k=>csempe('kat',k[0],k[4],k[1])).join('')}</div></section>
 <section class="sav"><div class="w"><h2>Mit készítesz ma?</h2><div class="tipk">${[['pizza',P],['smoker',K]].filter(x=>x[1].length).map(([t,l])=>`<button data-a="ful" data-v="${t}">${kep(l.find(r=>r.kep)||l[0],700)}<b>${TIP[t][0]}</b><span class="d">${l.length} recept</span></button>`).join('')}</div></div></section>
 ${sor('<i aria-hidden="true">🍕</i> Pizza',P,'ful','pizza')}${sor('<i aria-hidden="true">🔥</i> Kamado smoker',K,'ful','smoker')}${nap(S.l)}`}
+/** Mi hiányzik a főzhető recepthez; magától eltűnik, ha kitöltöd. */
+function hianyok(r){const h=(r.hozz||[]).filter(x=>x.nev),p=r.tipus==='pizza',l=[];if(r.minta)return l;
+  if(p){const a=arany(r);if(a&&!a.so)l.push('só')}
+  else{if(!h.length||h.some(x=>!szam(x.m)&&x.e!=='ízlés szerint'))l.push('mennyiségek');if(!r.ho)l.push('hőfok')}
+  return l}
+const MA=()=>{const d=new Date;return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const nap10=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.replace(/-/g,'. ')+'.':'Dátum nélkül';
+/** Legújabb elöl; azonos napon a később felvett van előbb. */
+const naploRend=r=>(r.naplo||[]).map((x,i)=>({...x,i})).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.i-a.i);
+const csill=n=>n?`<span class="ert" role="img" aria-label="${n} csillag az 5-ből">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`:'';
+function emlek(r){const x=naploRend(r).find(x=>x.valt&&!x.kesz);return x?`<section class="eml"><h2>Ezt változtatnám</h2><p>${esc(x.valt)}</p><div class="sor"><small>${nap10(x.d)}</small>${S.ir?`<button class="b" data-a="beepit" data-v="${esc(x.id)}" ${S.ment?'disabled':''}>Beépítettem</button>`:''}</div></section>`:''}
+function naploLista(r){const l=naploRend(r);if(!l.length&&!S.ir)return'';
+  return`<section><h2>Sütésnapló</h2>${S.ir?'<button class="b f uj" data-a="naplo">Új bejegyzés</button>':''}${l.length?`<div class="nap">${l.map(x=>`<article><header><b>${nap10(x.d)}</b>${csill(x.cs)}</header>${x.cim||x.menny?`<p class="hal">${esc([x.cim,x.menny].filter(Boolean).join(' · '))}</p>`:''}${x.kep?`<span class="kep"><img src="${esc(kepUrl(x.kep,900))}" alt="Fotó a sütésről" loading="lazy"></span>`:''}${x.valt?`<p><strong>Ezt változtatnám:</strong> ${esc(x.valt)}${x.kesz?' <em>Beépítve</em>':''}</p>`:''}${x.megj?`<p class="jegy">${esc(x.megj)}</p>`:''}${S.ir?`<button class="b kicsi" data-a="naplo" data-v="${esc(x.id)}">Szerkesztés</button>`:''}</article>`).join('')}</div>`:'<p class="hal">Még nincs bejegyzés. A következő sütés után egy perc alatt kitölthető.</p>'}</section>`}
+function naploUrlap(){const x=S.nf,r=akt();return`<div class="w"><form id="naploF"><div class="sor"><button type="button" class="b" data-a="megse">Mégse</button></div><h1>${x.id?'Bejegyzés szerkesztése':'Új bejegyzés'}</h1><p class="hal">${esc(r.nev)}</p>
+<div class="ket"><label>Dátum<input id="nd" data-n="d" type="date" max="${MA()}" value="${esc(x.d)}"></label><label>Mennyiség<input id="nm" data-n="menny" maxlength="60" value="${esc(x.menny)}"></label></div>
+<div class="cst" role="group" aria-label="Értékelés">${[1,2,3,4,5].map(i=>`<button type="button" data-a="ertek" data-v="${i}" aria-pressed="${x.cs>=i}" aria-label="${i} csillag">★</button>`).join('')}</div>
+<label>Mit változtatnál legközelebb?<textarea id="nv" data-n="valt" rows="3" maxlength="1000">${esc(x.valt)}</textarea></label>
+<label>Megjegyzés, időpontok, hőfokok (nem kötelező)<textarea id="nj" data-n="megj" rows="4" maxlength="4000">${esc(x.megj)}</textarea></label>
+<div class="sor" style="margin-top:16px"><label class="b fajl">${x.kep?'Másik fotó':'Fotó hozzáadása'}<input type="file" id="nfoto" accept="image/*"></label>${x.kep?'<button type="button" class="b" data-a="nkepki">Fotó törlése</button>':''}</div>${x.kep?`<span class="kep" style="margin-top:12px"><img src="${esc(kepUrl(x.kep,900))}" alt="Feltöltött fotó"></span>`:''}
+<p class="kis">A naplót az is látja, akinek elküldöd a linket.</p><p class="hiba" id="fh"></p><div class="sor" style="margin-top:12px"><button class="b f" ${S.ment?'disabled':''}>${S.ment?'Mentés…':'Mentés'}</button>${x.id?`<button type="button" class="b" data-a="ntorol">${S.torol?'Biztosan törlöd?':'Bejegyzés törlése'}</button>`:''}</div></form></div>`}
+/** Egyszeri rendbetétel: a változatok naplóbejegyzésként kerülnek az alapreceptbe, a minták törlődnek. */
+const OSSZE=[{alap:'burger-2',nev:'Burger',tobbi:['burger-1']},{alap:'biga-6-gomboc',nev:'Biga tészta',tobbi:['biga-4-gomboc','biga-16-gomboc']}];
+function rendTerv(){const R=id=>S.l.find(r=>r.id===id);return{o:OSSZE.map(o=>({...o,a:R(o.alap),t:o.tobbi.map(R).filter(Boolean)})).filter(o=>o.a&&o.t.length),m:S.l.filter(r=>r.minta)}}
+const rendKell=()=>{const t=rendTerv();return t.o.length+t.m.length>0};
+function osszevon(o){const a=JSON.parse(JSON.stringify(o.a)),lista=r=>(r.hozz||[]).filter(h=>h.nev).map(h=>`${h.nev}: ${szam(h.m)?menny(h.m)+' '+h.e:'nincs megadva'}`).join('\n'),burger=o.alap==='burger-2';
+  const be=(r,kesz)=>({id:'valt-'+r.id,d:'',cim:'Korábbi változat: '+r.nev,menny:`${menny(r.adag)} ${r.adagE}`,cs:0,valt:burger?r.jegyzet||'':'',kesz,megj:[[r.ho,r.ido].filter(Boolean).join(', '),lista(r),(r.lepesek||[]).join('\n'),burger?'':r.jegyzet].filter(Boolean).join('\n\n'),kep:r.kep||null});
+  const uj=o.t.map(r=>be(r,true));if(burger&&a.jegyzet){uj.push({...be(a,false),kep:null});a.jegyzet=''}
+  a.naplo=uj.filter(x=>!(a.naplo||[]).some(y=>y.id===x.id)).concat(a.naplo||[]);a.nev=o.nev;return a}
+function rendLap(){const t=rendTerv(),db=S.l.length-t.m.length-t.o.reduce((n,o)=>n+o.t.length,0);return`${fejlec('Receptek rendbetétele')}<div class="w rendl"><p>${S.l.length} receptből ${db} marad.</p>${t.o.map(o=>`<article><h2>${esc(o.nev)}</h2><p>Alap: ${esc(o.a.nev)}. Naplóbejegyzésként megmarad: ${esc(o.t.map(r=>r.nev).join('; '))}.</p></article>`).join('')}${t.m.length?`<article><h2>${t.m.length} mintarecept törlődik</h2><p>${esc(t.m.map(r=>r.nev).join(', '))}</p></article>`:''}<p class="hal">A törölt receptek sora megmarad a Drive-on lévő adattáblában, onnan visszaállíthatók.</p><p class="hiba" id="fh"></p><button class="b f" data-a="rendez" ${S.ment?'disabled':''}>${S.ment?'Folyamatban…':'Rendbetétel indítása'}</button></div>`}
 const hozzaad=()=>`${fejlec('Új recept')}<div class="w hoza">${[['uj','pizza','pizza','Új pizzarecept'],['uj','smoker','smoker','Új smoker recept'],['beill','pizza','szerk','Pizza jegyzet beillesztése'],['beill','smoker','szerk','Smoker jegyzet beillesztése']].map(x=>`<button data-a="${x[0]}" data-v="${x[1]}">${ik(x[2])}<span>${x[3]}</span></button>`).join('')}</div>`;
 function recept(r){const p=r.tipus==='pizza';if(!S.n){S.n=r.adag||1;S.w=Math.round(alapW(r))||250}
   const t=[['Sütési hőfok',r.ho],['Sütési idő',r.ido],['Kelesztés',r.kel],['Maghőmérséklet',r.mag],['Füstölőfa',r.fa]].filter(x=>x[1]);
   return`<article class="resz"><div class="hero">${kep(r,1400)}<div class="gomb"><button class="kor" data-a="vissza" aria-label="Vissza">${ik('vissza')}</button><span></span>${S.ir?`<button class="kor" data-a="szerk" aria-label="Szerkesztés">${ik('szerk')}</button>`:''}${S.mod==='drive'?`<button class="kor" data-a="link" aria-label="Link megosztása">${ik('link')}</button>`:''}${csillag(r)}</div></div>
-<div class="lap"><div class="fo"><h1>${esc(r.nev)}</h1>${r.leiras?`<p>${esc(r.leiras)}</p>`:''}${t.length?`<dl class="teny">${t.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:''}</div>
-<section class="kalk"><h2>Mennyit készítesz?</h2><div class="ket"><div><label for="kn">${p?'Gombóc (db)':'Mennyiség ('+esc(r.adagE||'kg')+')'}</label><div class="lep"><button data-a="n" data-v="-1" aria-label="Kevesebb">−</button><input id="kn" inputmode="decimal" value="${menny(S.n)}"><button data-a="n" data-v="1" aria-label="Több">+</button></div></div>${p&&alapW(r)?`<div><label for="kw">Gombóc súlya (g)</label><div class="lep"><button data-a="w" data-v="-1" aria-label="Kisebb gombóc">−</button><input id="kw" inputmode="numeric" value="${S.w}"><button data-a="w" data-v="1" aria-label="Nagyobb gombóc">+</button></div></div>`:''}</div><p id="ossz"></p></section>
+<div class="lap"><div class="fo"><h1>${esc(r.nev)}</h1>${r.leiras?`<p>${esc(r.leiras)}</p>`:''}${hianyok(r).length?`<p class="hi">Hiányzik: ${hianyok(r).join(', ')}</p>`:''}${t.length?`<dl class="teny">${t.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:''}</div>
+${emlek(r)}<section class="kalk"><h2>Mennyit készítesz?</h2><div class="ket"><div><label for="kn">${p?'Gombóc (db)':'Mennyiség ('+esc(r.adagE||'kg')+')'}</label><div class="lep"><button data-a="n" data-v="-1" aria-label="Kevesebb">−</button><input id="kn" inputmode="decimal" value="${menny(S.n)}"><button data-a="n" data-v="1" aria-label="Több">+</button></div></div>${p&&alapW(r)?`<div><label for="kw">Gombóc súlya (g)</label><div class="lep"><button data-a="w" data-v="-1" aria-label="Kisebb gombóc">−</button><input id="kw" inputmode="numeric" value="${S.w}"><button data-a="w" data-v="1" aria-label="Nagyobb gombóc">+</button></div></div>`:''}</div><p id="ossz"></p></section>
 <section id="hozz" class="hozp"></section>
 ${(r.lepesek||[]).length?`<section><h2>Elkészítés</h2><ol class="lepes">${r.lepesek.map(l=>`<li><span>${esc(l)}</span></li>`).join('')}</ol></section>`:''}
 ${r.jegyzet?`<section><h2>Jegyzet</h2><p class="jegy">${esc(r.jegyzet)}</p></section>`:''}
+${naploLista(r)}
 <div class="kis">${r.forras?`<p>Forrás: ${/^https:\/\//.test(r.forras)?`<a href="${esc(r.forras)}">${esc(r.forras)}</a>`:esc(r.forras)}</p>`:''}${r.kep?.oldal&&/^https:\/\//.test(r.kep.oldal)?`<p>Kép: <a href="${esc(r.kep.oldal)}">${esc(r.kep.szerzo||'Wikimedia Commons')}</a>${r.kep.licenc?', '+esc(r.kep.licenc):''}</p>`:''}</div></div></article>`}
 function hozzavalok(){const r=akt(),e=$('#hozz');if(!r||!e)return;const p=r.tipus==='pizza',a=p&&arany(r);
   $('#ossz').textContent=p&&alapW(r)?`${menny(S.n*S.w)} g tészta összesen${a&&a.viz?`, hidratáció ${Math.round(a.viz)}%, só ${menny(a.so)}%`:''}`:p?'A tészta grammban megadott hozzávalói nélkül csak a darabszám számolható át.':'A sütési idő nem arányos a súllyal: a maghőmérséklet dönt.';
@@ -197,7 +227,7 @@ const M={
   ful(v){Object.assign(S,{ful:v,kat:'',q:''});if(TIP[v])S.t=v;ugras('lista')},
   kat(v){S.t=KAT.find(k=>k[0]===v)[2];Object.assign(S,{ful:'gy',kat:v,q:''});ugras('lista')},szur(v){S.kat=S.kat===v?'':v;racs()},
   keresd(v){Object.assign(S,{ful:'keres',kat:'',q:'',sz:[]});ugras('lista');if(v)$('#q').focus()},szuro(v){S.sz=S.sz.includes(v)?S.sz.filter(x=>x!==v):S.sz.concat(v);racs()},
-  nyit(v){ugras('recept',v)},vissza(){if(S.nez==='hozzaad')return M.megse();if(S.be)return history.back();Object.assign(S,{ful:'fel',kat:''});ugras('lista')},hozzaad(){S.nez='hozzaad';rajzol();scrollTo(0,0)},
+  nyit(v){ugras('recept',v)},vissza(){if(S.nez==='hozzaad'||S.nez==='rend')return M.megse();if(S.be)return history.back();Object.assign(S,{ful:'fel',kat:''});ugras('lista')},hozzaad(){S.nez='hozzaad';rajzol();scrollTo(0,0)},
   kedvel(v){S.kedv=S.kedv.includes(v)?S.kedv.filter(x=>x!==v):S.kedv.concat(v);try{localStorage.setItem(KDV,JSON.stringify(S.kedv))}catch{}
     document.querySelectorAll('.csil').forEach(b=>b.dataset.v===v&&b.setAttribute('aria-pressed',S.kedv.includes(v)))},
   n(v){const l=lepesKoz();S.n=Math.max(l,Math.min(200,S.n+l*v));$('#kn').value=menny(S.n);hozzavalok()},
@@ -206,30 +236,43 @@ const M={
   uj(v){S.t=v||S.t;S.f=uj(S.t);S.nez='urlap';S.tal=null;S.torol=false;rajzol();scrollTo(0,0)},
   szerk(){S.f=JSON.parse(JSON.stringify({...uj(akt().tipus),...akt()}));S.nez='urlap';S.tal=null;S.torol=false;rajzol();scrollTo(0,0)},
   beill(v){S.t=v||S.t;S.nez='beill';rajzol();scrollTo(0,0)},kulcs(){S.nez='kulcs';rajzol()},ki(){try{localStorage.removeItem(KK)}catch{}S.ir=false;rajzol()},
-  megse(){S.f=null;S.tal=null;S.nez=S.id&&akt()?'recept':'lista';rajzol();hozzavalok()},
+  naplo(v){const r=akt(),x=(r.naplo||[]).find(y=>y.id===v);S.nf=x?{...x}:{id:'',d:MA(),menny:`${menny(S.n)} ${r.adagE||''}`.trim(),cs:0,valt:'',megj:'',kep:null};S.nez='naplo';S.torol=false;rajzol();scrollTo(0,0)},
+  ertek(v){S.nf.cs=S.nf.cs===+v?0:+v;document.querySelectorAll('.cst button').forEach((b,i)=>b.setAttribute('aria-pressed',i<S.nf.cs))},nkepki(){S.nf.kep=null;rajzol()},
+  async ntorol(){if(!S.torol){S.torol=true;return rajzol()}naploMent((akt().naplo||[]).filter(x=>x.id!==S.nf.id),'Bejegyzés törölve.')},
+  beepit(v){naploMent(akt().naplo.map(x=>x.id===v?{...x,kesz:true}:x),'Beépítettként jelölve.')},
+  rend(){S.nez='rend';rajzol();scrollTo(0,0)},
+  async rendez(){if(S.ment)return;S.ment=true;rajzol();try{const t=rendTerv();for(const o of t.o){const a=osszevon(o);await tar.ment(a);S.nez='rend';for(const r of o.t)await tar.torol(r.id)}for(const r of t.m)await tar.torol(r.id);S.ment=false;S.ful='fel';S.nez='lista';rajzol();scrollTo(0,0);uzen('Kész, a receptek rendben vannak.')}catch{S.ment=false;S.nez='rend';rajzol();$('#fh').textContent='Megszakadt. Ami elkészült, megmaradt; indítsd újra, onnan folytatja.'}},
+  megse(){S.f=null;S.nf=null;S.tal=null;S.nez=S.id&&akt()?'recept':'lista';rajzol();hozzavalok()},
   hadd(){const u=S.f.hozz.at(-1),p=S.f.tipus==='pizza';S.f.hozz.push({cs:u?.cs||(p?'teszta':'rub'),nev:'',m:'',e:u?.e||'g'});rajzol();$('#hn'+(S.f.hozz.length-1)).focus()},
   hdel(v){S.f.hozz.splice(+v,1);rajzol()},kepki(){S.f.kep=null;rajzol()},
   async keres(){if(!S.f.nev)return uzen('Előbb add meg a recept nevét.');uzen('Képek keresése…');try{S.tal=await kepKeres(S.f.nev);if(S.nez==='urlap')rajzol()}catch{uzen('A képkereső most nem elérhető. Próbáld újra később.')}},
   valaszt(v){const x=S.tal[+v];S.f.kep={t:'url',url:x.url,oldal:x.oldal,szerzo:x.szerzo,licenc:x.licenc};S.tal=null;rajzol()},
   async torol(){if(!S.torol){S.torol=true;return rajzol()}try{await tar.torol(S.f.id);S.t=S.f.tipus;S.f=null;ugras('lista');uzen('Recept törölve.')}catch{uzen('A törlés nem sikerült.')}},
   async link(){try{await navigator.clipboard.writeText(location.href);uzen('Link kimásolva. Aki megnyitja, csak olvasni tudja.')}catch{uzen(location.href)}}};
+async function naploMent(naplo,szoveg){if(S.ment)return;const r=JSON.parse(JSON.stringify({...akt(),naplo}));S.ment=true;rajzol();hozzavalok();
+  try{await tar.ment(r);S.ment=false;S.nf=null;S.nez='recept';rajzol();hozzavalok();uzen(szoveg)}catch{S.ment=false;rajzol();hozzavalok();const h=$('#fh');h?h.textContent='A mentés nem sikerült. A beírt adatok megmaradtak, próbáld újra.':uzen('A mentés nem sikerült. Próbáld újra.')}}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)M[b.dataset.a](b.dataset.v)});
 app.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(t.id==='q'){S.q=t.value;racs()}else if(t.id==='bsz')S.bsz=t.value;
   else if(t.id==='kn'){const n=szam(t.value);if(n>0){S.n=Math.min(n,200);hozzavalok()}}else if(t.id==='kw'){const n=szam(t.value);if(n>0){S.w=Math.min(n,2000);hozzavalok()}}
   else if(d.p)S.pipa[d.p]=t.checked;
+  else if(d.n&&S.nf)S.nf[d.n]=t.value;
   else if(d.k&&S.f)S.f[d.k]=d.k==='lepesek'?t.value.split('\n'):t.value;
   else if(d.h&&S.f){const[i,k]=d.h.split('.');S.f.hozz[i][k]=t.value}});
 app.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
   if(d.k==='tipus'){const c=Object.keys(CS[S.f.tipus]);S.f.hozz.forEach(h=>{if(!c.includes(h.cs))h.cs=c.at(-1)});S.f.adagE=S.f.tipus==='pizza'?'gombóc':'kg';rajzol()}
   else if(d.h?.endsWith('.cs')){const h=S.f.hozz[d.h.split('.')[0]];if(h.cs==='teszta')h.e='g';rajzol()}
+  else if(t.id==='nfoto'&&t.files[0]){const x=S.nf;uzen('Kép feltöltése…');try{x.kep=await tar.kep(await kicsinyit(t.files[0]));if(S.nf===x&&S.nez==='naplo')rajzol();uzen('Fotó feltöltve. A mentéssel kerül a naplóba.')}catch{uzen('A képet nem sikerült feltölteni.')}}
   else if(t.id==='foto'&&t.files[0]){const f=S.f;uzen('Kép feltöltése…');try{f.kep=await tar.kep(await kicsinyit(t.files[0]));if(S.f===f&&S.nez==='urlap')rajzol();uzen('Kép feltöltve. A mentéssel kerül a recepthez.')}catch(x){uzen(x.message&&x.message!=='kép'?x.message:'A képet nem sikerült feltölteni.')}}});
 app.addEventListener('submit',async e=>{e.preventDefault();
   if(e.target.id==='beillF'){S.f=ertelmez($('#bsz').value,S.t);S.bsz='';S.nez='urlap';S.tal=null;rajzol();scrollTo(0,0);return uzen('Nézd át a felismert adatokat, majd mentsd el.')}
+  if(e.target.id==='naploF'){const x={...S.nf,menny:S.nf.menny.trim(),valt:S.nf.valt.trim(),megj:S.nf.megj.trim()};if(x.kep?.t==='helyi'&&S.mod!=='proba')x.kep=null;
+    const regi=(akt().naplo||[]).find(y=>y.id===x.id);if(regi&&regi.valt!==x.valt)x.kesz=false;
+    return naploMent(regi?akt().naplo.map(y=>y.id===x.id?x:y):[...(akt().naplo||[]),{...x,id:'n'+Date.now().toString(36)}],'Bejegyzés elmentve.')}
   if(e.target.id==='kulcsF'){try{await tar.belep($('#kul').value.trim());S.nez='lista';rajzol();uzen('Szerkesztő mód bekapcsolva.')}catch{$('#fh').textContent='A kulcs nem jó, vagy nincs kapcsolat.'}return}
   const f=S.f,r=JSON.parse(JSON.stringify(f));r.nev=r.nev.trim();r.adag=szam(r.adag);
   if(!r.nev||!(r.adag>0)){$('#fh').textContent=!r.nev?'Adj nevet a receptnek.':'Add meg, mennyi gombócra vagy húsra szól a recept.';return}
-  r.hozz=r.hozz.filter(h=>h.nev.trim()).map(h=>({cs:h.cs,nev:h.nev.trim(),m:szam(h.m),e:h.e==='ízlés szerint'&&szam(h.m)?'':h.e}));r.lepesek=r.lepesek.map(s=>s.trim()).filter(Boolean);
+  r.hozz=r.hozz.filter(h=>h.nev.trim()).map(h=>({cs:h.cs,nev:h.nev.trim(),m:szam(h.m),e:h.e==='ízlés szerint'&&szam(h.m)?'':h.e||(szam(h.m)?'g':'')}));r.lepesek=r.lepesek.map(s=>s.trim()).filter(Boolean);
   if(r.kep?.t==='helyi'&&S.mod!=='proba')r.kep=null;delete r.minta;
   if(!r.id)r.id=(r.nev.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'recept')+'-'+Date.now().toString(36);
   S.ment=true;rajzol();try{await tar.ment(r);S.ment=false;if(!S.l.some(x=>x.id===r.id))S.l=S.l.concat(r);S.f=null;S.t=r.tipus;ugras('recept',r.id);uzen('Recept elmentve.')}catch(x){S.ment=false;rajzol();$('#fh').textContent='A mentés nem sikerült. A beírt adatok megmaradtak, próbáld újra.'}});
@@ -239,7 +282,7 @@ async function indul(m){if(m?.nez)Object.assign(S,m);else cimbol();
   const ora=setTimeout(()=>S.kesz||hibas('A betöltés a szokásosnál tovább tart.'),12000);
   try{tar=await({claude:claudeTar,drive:driveTar,proba:probaTar}[S.mod])();if(!tar)hibas('A receptek megtekintéséhez jelentkezz be a Claude-ba.')}catch{hibas('A recepteket nem sikerült betölteni.')}
   if(S.kesz)clearTimeout(ora);frissit()}
-window.claude?.hot?.snapshot?.(()=>({t:S.t,ful:S.ful,kat:S.kat,nez:S.nez==='kulcs'?'lista':S.nez,id:S.id,q:S.q,n:S.n,w:S.w,f:S.f,pipa:S.pipa,bsz:S.bsz}));
+window.claude?.hot?.snapshot?.(()=>({t:S.t,ful:S.ful,kat:S.kat,nez:S.nez==='kulcs'||S.nez==='rend'?'lista':S.nez==='naplo'?'recept':S.nez,id:S.id,q:S.q,n:S.n,w:S.w,f:S.f,pipa:S.pipa,bsz:S.bsz}));
 window.__teszt={ertelmez,szoroz,alapW,arany};
 window.claude?.hot?.ready?window.claude.hot.ready(indul):indul(window.claude?.hot?.data);
 }

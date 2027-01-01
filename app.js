@@ -28,10 +28,10 @@ const ER=Object.keys(EJ).sort((a,b)=>b.length-a.length).join('|'), SZ='(\\d+(?:[
 const R1=new RegExp('^'+SZ+'\\s*('+ER+')\\.?(?=\\s|$)\\s*(.+)$','i'), R2=new RegExp('^(.+?)\\s*[:–-]?\\s*'+SZ+'\\s*('+ER+')\\.?$','i');
 function ertelmez(szoveg,tipus){
   const r=uj(tipus),sorok=szoveg.split(/\r?\n/).map(s=>s.replace(/^[\s•*✓☐☑▪◦\-–]+/,'').trim()).filter(Boolean);
-  r.hozz=[];r.nev=(sorok.shift()||'').slice(0,90);const lep=[],meg=[];let sz='';
+  r.hozz=[];r.nev=(sorok.shift()||'').slice(0,90);const lep=[],meg=[];let sz='',cg='fo';
   const tort=s=>({'½':.5,'¼':.25,'¾':.75}[s]??szam(s));
   for(const s of sorok){
-    if(/^(hozzávalók|tészta|feltét|szósz|rub|fűszerkeverék|pác)[^\d]{0,25}:?$/i.test(s)){sz='h';continue}
+    if(/^(hozzávalók|tészta|feltét|szósz|rub|fűszerkeverék|pác|köret|máz|egyéb|fő hozzávaló)[^\d]{0,25}:?$/i.test(s)){sz='h';cg=/^(szósz|pác|máz)/i.test(s)?'szosz':/^köret/i.test(s)?'koret':/^egyéb/i.test(s)?'egyeb':'fo';continue}
     if(/^(elkészítés|lépések|menete|sütés)[^\d]{0,20}:?$/i.test(s)){sz='l';continue}
     if(/^(megjegyzés|jegyzet|tipp)[^\d]{0,15}:?$/i.test(s)){sz='m';continue}
     const a=sz!=='l'&&sz!=='m'&&s.length<70&&(R1.exec(s)||null),b=!a&&sz!=='l'&&sz!=='m'&&s.length<70&&R2.exec(s);
@@ -40,7 +40,7 @@ function ertelmez(szoveg,tipus){
       if(e==='dkg'){m*=10;e='g'}if(e==='cl'){m*=10;e='ml'}
       if(te&&/^(kg|l)$/.test(e)){m*=1000;e='g'}if(te&&e==='dl'){m*=100;e='g'}if(te&&e==='ml')e='g';
       const suly=e==='g';
-      r.hozz.push({cs:tipus==='konyha'?'fo':tipus==='pizza'?(te&&suly?'teszta':'feltet'):(/^(kg)$/.test(e)||/hús|borda|oldalas|tarja|lapocka|csirke|szegy|marha|sertés/i.test(nev)?'hus':'rub'),nev:nev.trim(),m,e});
+      r.hozz.push({cs:tipus==='konyha'?cg:tipus==='pizza'?(te&&suly?'teszta':'feltet'):(/^(kg)$/.test(e)||/hús|borda|oldalas|tarja|lapocka|csirke|szegy|marha|sertés/i.test(nev)?'hus':'rub'),nev:nev.trim(),m,e});
     }else if(!/^\d+\s*(db\s*)?(gombóc|pizza|cipó|adag)\S*$/i.test(s))(sz==='m'?meg:lep).push(s);
     const d=tipus!=='smoker'&&/(\d+)\s*(?:db\s*)?(?:gombóc|pizza|cipó|adag)/i.exec(s);if(d&&+d[1]>0&&+d[1]<100)r.adag=+d[1];
     const mh=/maghő\S*\D{0,25}(\d{2,3})/i.exec(s);if(mh)r.mag=mh[1]+' °C';

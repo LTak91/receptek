@@ -1,4 +1,4 @@
-// RECEPTKÖNYV webapp 4.0 – pizza és kamado smoker receptek
+// RECEPTKÖNYV webapp 4.1 – pizza és kamado smoker receptek
 // Két futási mód ugyanazzal a kóddal:
 //   1) Claude-oldal: adatok a db-ben, képek az assets-ben, írni csak a tulajdonos/szerkesztő tud
 //   2) nyilvános webcím: adatok a Drive-on (Api.gs), írni csak a szerkesztőkulccsal lehet
@@ -91,8 +91,8 @@ const akt=()=>S.l.find(r=>r.id===S.id);
 const rovid=x=>String(x||'').split(/, |\(|\+/)[0].trim();
 const adat=r=>`<span class="d">${[r.minta?'Minta':'',hianyok(r).length?'Hiányos':'',rovid(r.ido),r.tipus==='pizza'&&benne(r,'tesztak')?r.adag+' gombóc':rovid(r.ho)||(r.mag?'mag '+rovid(r.mag):'')].filter(Boolean).map(x=>`<span${x==='Hiányos'?' class="hi"':''}>${esc(x)}</span>`).join('')}</span>`;
 const csillag=r=>`<button class="kor csil" data-a="kedvel" data-v="${esc(r.id)}" aria-pressed="${kedvenc(r)}" aria-label="${esc(r.nev)}: kedvenc">${ik('kedv')}</button>`;
-/** Álló kártya a lapozható sorokba, illetve széles a nap receptjéhez. */
-const kartya=(r,o='')=>`<article class="kar ${o}"><button class="nyit" data-a="nyit" data-v="${esc(r.id)}">${kep(r,o?1100:700)}<h3>${esc(r.nev)}</h3>${adat(r)}</button>${csillag(r)}</article>`;
+/** Álló kártya a lapozható sorokba. */
+const kartya=r=>`<article class="kar"><button class="nyit" data-a="nyit" data-v="${esc(r.id)}">${kep(r,700)}<h3>${esc(r.nev)}</h3>${adat(r)}</button>${csillag(r)}</article>`;
 /** Fekvő kártya a listákba. */
 const fekvo=r=>`<button class="fek" data-a="nyit" data-v="${esc(r.id)}">${kep(r,500)}<span class="sz"><h3>${esc(r.nev)}</h3><span class="le">${esc(r.leiras||r.jegyzet||(r.lepesek||[]).join(' '))}</span>${adat(r)}</span></button>`;
 const listaK=l=>`<div class="w lis">${l.map(fekvo).join('')}</div>`;
@@ -111,8 +111,6 @@ function lista(){const h=S.hiba?`<p class="w hiba">${esc(S.hiba)}</p>`:'';
 ${S.mod==='drive'&&S.ful==='fel'?`<p class="w lab">${S.ir?'<button class="b" data-a="ki">Kilépés a szerkesztésből</button>':'<button class="b" data-a="kulcs">Szerkesztő belépése</button>'}</p>`:''}`}
 const sor=(cim,l,a,v)=>l.length?`<section class="sav"><div class="w savf"><h2>${cim}</h2>${a?`<button data-a="${a}" data-v="${v}" aria-label="Több: ${cim.replace(/<i.*?<\/i> ?/,'')}">Több</button>`:''}</div><div class="gor">${l.map(r=>kartya(r)).join('')}</div></section>`:'';
 const ures=(c,t)=>`<div class="w ures"><h2>${c}</h2>${t?`<p>${t}</p>`:''}</div>`;
-const napi=l=>{const saj=l.filter(r=>!r.minta),v=rend(saj.length?saj:l),n=new Date;return v[Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)%v.length]};
-const nap=l=>l.length?`<section class="sav"><div class="w"><h2><i aria-hidden="true">⭐</i> A nap receptje</h2>${kartya(napi(l),'szel')}</div></section>`:'';
 function racs(){const e=$('#racs');if(!e)return;const T=t=>rend(S.l.filter(r=>r.tipus===t)),van=t=>KAT.filter(k=>(!t||k[2]===t)&&S.l.some(r=>benne(r,k[0])));
   if(!S.kesz)return e.innerHTML=ures('Betöltés…');
   if(!S.l.length)return e.innerHTML=ures('Itt még nincs recept',S.ir?'Vegyél fel egyet az Új recept gombbal.':'A receptek hamarosan felkerülnek.')+(S.ir&&S.mod==='drive'?'<p class="w"><button class="b f" data-a="mintak">Kezdő receptek betöltése</button></p>':'');
@@ -126,11 +124,11 @@ function racs(){const e=$('#racs');if(!e)return;const T=t=>rend(S.l.filter(r=>r.
     const cs=`<div class="gor kat" role="group" aria-label="Kategória">${csempe('szur','',TIP[S.ful][1],'Mind',!S.kat)}${ks.map(k=>csempe('szur',k[0],k[4],k[1],S.kat===k[0])).join('')}</div>`;
     if(S.kat)return e.innerHTML=cs+listaK(l.filter(r=>benne(r,S.kat)));
     const sorok=ks.map(k=>{const x=l.filter(r=>benne(r,k[0])&&!volt.has(r.id));x.forEach(r=>volt.add(r.id));return sor(`<i aria-hidden="true">${k[4]}</i> ${k[1]}`,x,'kat',k[0])}).join('');
-    return e.innerHTML=cs+sorok+sor('Egyéb',l.filter(r=>!volt.has(r.id)))+nap(l)}
+    return e.innerHTML=cs+sorok+sor('Egyéb',l.filter(r=>!volt.has(r.id)))}
   const P=T('pizza'),K=T('smoker');
   e.innerHTML=`<section class="sav"><div class="w"><h2>Kategóriák</h2></div><div class="gor kat">${van().map(k=>csempe('kat',k[0],k[4],k[1])).join('')}</div></section>
 <section class="sav"><div class="w"><h2>Mit készítesz ma?</h2><div class="tipk">${[['pizza',P],['smoker',K]].filter(x=>x[1].length).map(([t,l])=>`<button data-a="ful" data-v="${t}">${kep(l.find(r=>r.kep)||l[0],700)}<b>${TIP[t][0]}</b><span class="d">${l.length} recept</span></button>`).join('')}</div></div></section>
-${sor('<i aria-hidden="true">🍕</i> Pizza',P,'ful','pizza')}${sor('<i aria-hidden="true">🔥</i> Kamado smoker',K,'ful','smoker')}${nap(S.l)}`}
+${sor('<i aria-hidden="true">🍕</i> Pizza',P,'ful','pizza')}${sor('<i aria-hidden="true">🔥</i> Kamado smoker',K,'ful','smoker')}`}
 /** Mi hiányzik a főzhető recepthez; magától eltűnik, ha kitöltöd. */
 function hianyok(r){const h=(r.hozz||[]).filter(x=>x.nev),p=r.tipus==='pizza',l=[];if(r.minta)return l;
   if(p){const a=arany(r);if(a&&!a.so)l.push('só')}
